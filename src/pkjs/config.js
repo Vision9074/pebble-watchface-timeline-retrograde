@@ -36,8 +36,8 @@ module.exports = [
                     { label: "Mint", value: "mint" },
                     { label: "Gold Black", value: "goldblack" },
                     { label: "Blue", value: "blue" },
-                    { label: "Two-Tone Gold", value: "twotone" },
-                    { label: "Coral", value: "coral" },
+                    { label: "Two-tone Gold Silver", value: "twotone" },
+                    { label: "Salmon", value: "salmon" },
                     { label: "All Silver", value: "silver" }
                 ]
             },
@@ -52,8 +52,8 @@ module.exports = [
                 type: "toggle",
                 messageKey: "MinuteHighlight",
                 label: "Minute Highlight",
-                description: "Marks the exact current minute on the scale and prints its value. No mechanical watch does this; turn it off to read the minutes from the hand alone.",
-                defaultValue: true
+                description: "Marks the exact current minute on the scale and prints its value. No mechanical watch does this, so it is off by default; turn it on to read the exact minute without the hand.",
+                defaultValue: false
             }
         ]
     },
@@ -74,7 +74,7 @@ module.exports = [
             {
                 type: "select",
                 messageKey: "BottomWidget",
-                defaultValue: "date",
+                defaultValue: "steps",
                 label: "Lower Left",
                 options: WIDGET_OPTIONS
             },

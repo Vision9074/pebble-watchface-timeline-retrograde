@@ -26,20 +26,25 @@
 #define U_HOURNUM 89
 #define U_BATON_IN 102
 #define U_BATON_OUT 108
-#define U_TICK_IN 114
+#define U_TICK_IN 111
 #define U_TICK_1 119
 #define U_TICK_5 124
 #define U_TICK_10 128
-#define U_HOUR_LEN 80
-#define U_HOUR_TIP 18
+// The hour hand reaches the hour numerals rather than stopping at the inner
+// edge of the chapter ring. The active numeral is drawn after the hands, so it
+// stays readable where the tip runs under it.
+#define U_HOUR_LEN 86
 #define U_MIN_LEN 118
-#define U_MIN_TIP 16
-#define U_HUB 7
+#define U_HUB 9
 
-// Guilloche spacing. Six lines at 10 units apart rather than five at 12, which
-// packs them closer to the density on the real dial.
-static const int RING_UNITS[] = { 70, 60, 50, 40, 30, 20 };
-#define RING_COUNT 6
+// Guilloche spacing. Measured off the dial shots the real texture is far denser
+// than any of this and runs the whole way from the pivot out to the chapter
+// ring, with no clear margin at either end. Nine lines seven units apart is as
+// close as 200 pixels gets before the lines start to interfere with each other:
+// the outermost sits on the ring's inner edge at 74 and the innermost tucks in
+// behind the hub.
+static const int RING_UNITS[] = { 74, 67, 60, 53, 46, 39, 32, 25, 18 };
+#define RING_COUNT 9
 
 static const char *HOUR_LABELS[] = { "12", "1", "2", "3", "4", "5", "6",
                                      "7", "8", "9", "10", "11", "12" };
@@ -60,7 +65,7 @@ static struct {
   GPoint pivot;
   int band_in, band_out, hournum, baton_in, baton_out;
   int tick_in, tick_1, tick_5, tick_10;
-  int hour_len, hour_tip, min_len, min_tip, hub;
+  int hour_len, min_len, hub;
   int rings[RING_COUNT];
 
   GPoint date_center;
@@ -77,7 +82,11 @@ static struct {
   // Everything is bold. Emery's panel is smaller and dimmer than the emulator
   // makes it look, and regular weight numerals that read fine on screen are
   // hard work on the wrist.
-  GFont small_bold, big_bold;
+  //
+  // dial_bold sets the minute scale and the highlight read-out; hour_bold sets
+  // the twelve numerals on the chapter ring. They are separate because the ring
+  // sizes because the ring cannot take the larger one - see dial_layout.
+  GFont dial_bold, hour_bold, big_bold;
   GFont slot_fonts[SLOT_FONT_COUNT];
 } L;
 
@@ -101,9 +110,7 @@ void dial_layout(GRect bounds) {
   L.tick_5 = scale_unit(U_TICK_5, bounds);
   L.tick_10 = scale_unit(U_TICK_10, bounds);
   L.hour_len = scale_unit(U_HOUR_LEN, bounds);
-  L.hour_tip = scale_unit(U_HOUR_TIP, bounds);
   L.min_len = scale_unit(U_MIN_LEN, bounds);
-  L.min_tip = scale_unit(U_MIN_TIP, bounds);
   L.hub = scale_unit(U_HUB, bounds);
 
   for (int i = 0; i < RING_COUNT; i++)
@@ -133,7 +140,17 @@ void dial_layout(GRect bounds) {
   L.bt_center = GPoint(scale_unit(28, bounds), L.pivot.y + scale_unit(45, bounds));
   L.bt_r = scale_unit(8, bounds);
 
-  L.small_bold = fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD);
+  // The minute scale reads off seven labels spread over the full height of the
+  // screen, 28 pixels apart at the tightest, so it takes the larger size easily.
+  //
+  // The hour ring cannot. Twelve numerals over a 108 degree arc at radius 89
+  // land 14 pixels apart, and an 18 point digit inks about 13 of those - they
+  // collide into an unreadable stack. Nothing recovers it either: widening the
+  // arc to the 118 degrees the real dial uses buys only a pixel, and pushing the
+  // numerals out far enough to earn the space puts the minute scale off screen.
+  // The real dial has the room for both; 200 pixels does not.
+  L.dial_bold = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
+  L.hour_bold = fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD);
   L.big_bold = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
 
   for (int i = 0; i < SLOT_FONT_COUNT; i++)
@@ -188,25 +205,47 @@ static int hair_start(int x, int y) {
   return x;
 }
 
-static void draw_hand(GContext *ctx, int32_t angle, int len, int tip_len,
-                      GColor edge, GColor fill,
-                      int shaft_edge_w, int shaft_fill_w,
-                      int tip_edge_w, int tip_fill_w) {
+// The Xeric hands are plain rectangles: a bordered baton of one width from the
+// hub to the tip. Nothing tapers and nothing widens at the end - an earlier
+// version flared the last stretch of each hand, which read as a paddle and is
+// not how the real watch is built.
+//
+// A stroked line of width n is a rectangle along its length, so the border is
+// the wider stroke and the body the narrower one drawn over it.
+// Both hands are beveled, with a lume stripe inset down the centre and set in
+// from each end - clearly visible on the high resolution dial shots, on the
+// coloured hands especially. The stripe is cream on every model in the range,
+// so it is not a per-colourway value.
+#define HAND_LUME 0xFFFFFF
+#define LUME_FROM 45   // percent of the hand's length
+#define LUME_TO 90
+
+static void draw_hand(GContext *ctx, int32_t angle, int len,
+                      GColor edge, GColor fill, int edge_w, int fill_w) {
   const GPoint base = polar(angle, L.hub);
-  const GPoint mid = polar(angle, len - tip_len);
   const GPoint tip = polar(angle, len);
 
   graphics_context_set_stroke_color(ctx, edge);
-  graphics_context_set_stroke_width(ctx, shaft_edge_w);
+  graphics_context_set_stroke_width(ctx, edge_w);
   graphics_draw_line(ctx, base, tip);
-  graphics_context_set_stroke_width(ctx, tip_edge_w);
-  graphics_draw_line(ctx, mid, tip);
 
   graphics_context_set_stroke_color(ctx, fill);
-  graphics_context_set_stroke_width(ctx, shaft_fill_w);
+  graphics_context_set_stroke_width(ctx, fill_w);
   graphics_draw_line(ctx, base, tip);
-  graphics_context_set_stroke_width(ctx, tip_fill_w);
-  graphics_draw_line(ctx, mid, tip);
+
+  // Every hand in the range carries a lume stripe down its centre, but it is
+  // only drawn where it reads as one: cream on a coloured or dark hand. On a
+  // steel hand the real stripe shows by finish rather than by colour, and at
+  // this size forcing it either vanishes into the hand or, drawn dark, splits
+  // it into what looks like two thin hands.
+  if (fill_w >= 5 && fill.r + fill.g + fill.b < 7) {   // 2 bit channels, 0-9
+    int w = fill_w - 3;
+    if (w > 3) w = 3;                           // never more than half the hand
+    graphics_context_set_stroke_color(ctx, hex(HAND_LUME));
+    graphics_context_set_stroke_width(ctx, w);
+    graphics_draw_line(ctx, polar(angle, L.hub + (len - L.hub) * LUME_FROM / 100),
+                            polar(angle, L.hub + (len - L.hub) * LUME_TO / 100));
+  }
 }
 
 // Sets the reading at the largest size that still fits the slot, so every
@@ -290,7 +329,7 @@ void dial_draw(GContext *ctx, GRect bounds, const DialState *st) {
   // Hour batons and numerals. The active hour is drawn last, after the hands,
   // so the minute hand can never hide the hour being read.
   graphics_context_set_stroke_color(ctx, hex(cw->baton));
-  graphics_context_set_stroke_width(ctx, 3);
+  graphics_context_set_stroke_width(ctx, 5);
   for (int i = 0; i <= 12; i++) {
     const int32_t a = angle_at(i, 12);
     graphics_draw_line(ctx, polar(a, L.baton_in), polar(a, L.baton_out));
@@ -301,7 +340,7 @@ void dial_draw(GContext *ctx, GRect bounds, const DialState *st) {
     if (i == hour12)
       continue;
     const GPoint c = polar(angle_at(i, 12), L.hournum);
-    text_centered(ctx, HOUR_LABELS[i], L.small_bold, c, 22, 16);
+    text_centered(ctx, HOUR_LABELS[i], L.hour_bold, c, 22, 16);
   }
 
   // Minute scale: a tick a minute, longer every five and ten.
@@ -330,12 +369,12 @@ void dial_draw(GContext *ctx, GRect bounds, const DialState *st) {
     // With the highlight off there is nothing to collide with, so all seven
     // stay put.
     const bool clear_of_readout =
-        !st->show_minute_highlight || abs(t.y - active.y) >= 14;
+        !st->show_minute_highlight || abs(t.y - active.y) >= 20;
 
     if ((i % 2) == 0 && clear_of_readout) {
       snprintf(label, sizeof(label), "%02d", m);
       graphics_context_set_text_color(ctx, scale_text_at(cw, m));
-      text_right(ctx, label, L.small_bold, L.label_r, t.y, 16);
+      text_right(ctx, label, L.dial_bold, L.label_r, t.y, 18);
     }
   }
 
@@ -382,21 +421,28 @@ void dial_draw(GContext *ctx, GRect bounds, const DialState *st) {
         GPoint(hair_start(active.x, active.y), active.y),
         GPoint(L.hair_x, active.y));
     graphics_context_set_text_color(ctx, active_color);
-    text_right(ctx, active_label, L.small_bold, L.label_r, active.y, 16);
+    text_right(ctx, active_label, L.dial_bold, L.label_r, active.y, 18);
   }
 
-  draw_hand(ctx, hour_angle, L.hour_len, L.hour_tip,
-            hex(cw->hour_edge), hex(cw->hour_fill), 7, 3, 11, 7);
-  draw_hand(ctx, min_angle, L.min_len, L.min_tip,
-            hex(cw->min_edge), hex(cw->min_fill), 5, 3, 9, 5);
-
-  graphics_context_set_fill_color(ctx, hex(cw->pivot_edge));
+  // Minute hand first, hour hand over it: on the real watch the hour sits on
+  // top. The minute is the wider of the two and the hour only slightly thinner.
+  //
+  // Each hand carries its own hub cap in its own colours. The minute's is the
+  // larger, so it reads as a ring around the hour's rather than being hidden.
+  draw_hand(ctx, min_angle, L.min_len, hex(cw->min_edge), hex(cw->min_fill), 11, 7);
+  graphics_context_set_fill_color(ctx, hex(cw->min_edge));
   graphics_fill_circle(ctx, L.pivot, L.hub);
-  graphics_context_set_fill_color(ctx, hex(cw->pivot_fill));
-  graphics_fill_circle(ctx, L.pivot, L.hub - 3);
+  graphics_context_set_fill_color(ctx, hex(cw->min_fill));
+  graphics_fill_circle(ctx, L.pivot, L.hub - 2);
+
+  draw_hand(ctx, hour_angle, L.hour_len, hex(cw->hour_edge), hex(cw->hour_fill), 9, 5);
+  graphics_context_set_fill_color(ctx, hex(cw->hour_edge));
+  graphics_fill_circle(ctx, L.pivot, L.hub - 4);
+  graphics_context_set_fill_color(ctx, hex(cw->hour_fill));
+  graphics_fill_circle(ctx, L.pivot, L.hub - 6);
 
   graphics_context_set_text_color(ctx, hex(cw->hour_num));
-  text_centered(ctx, HOUR_LABELS[hour12], L.small_bold,
+  text_centered(ctx, HOUR_LABELS[hour12], L.hour_bold,
                 polar(angle_at(hour12, 12), L.hournum), 22, 16);
 
   // No case edge is drawn: the dial runs to the screen border so the face sits

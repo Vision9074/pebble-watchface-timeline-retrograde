@@ -28,8 +28,6 @@ typedef struct {
   uint32_t hour_edge;
   uint32_t min_fill;
   uint32_t min_edge;
-  uint32_t pivot_fill;
-  uint32_t pivot_edge;
   uint32_t date_ring;
   uint32_t date_face;
   uint32_t date_text;

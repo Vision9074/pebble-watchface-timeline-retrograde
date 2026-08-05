@@ -50,9 +50,9 @@ static void settings_defaults(void) {
   s_settings.version = SETTINGS_VERSION;
   snprintf(s_settings.colorway, sizeof(s_settings.colorway), "prism");
   s_settings.show_date = true;
-  s_settings.show_minute_highlight = true;
+  s_settings.show_minute_highlight = false;
   s_settings.top = WidgetBattery;
-  s_settings.bottom = WidgetDate;
+  s_settings.bottom = WidgetSteps;
   s_settings.date_format = DateWdayD;
   s_settings.temp = 0;
   s_settings.temp_valid = false;
