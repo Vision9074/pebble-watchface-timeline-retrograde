@@ -14,13 +14,18 @@
 #include "dial.h"
 #include "widgets.h"
 
-#define SETTINGS_VERSION 1
+// Bumped to 2 when show_minute_highlight was added. That field slotted into
+// existing padding, so sizeof(Settings) did not change and the length check
+// below would have happily read a version 1 record and taken the new flag from
+// whatever the padding byte held.
+#define SETTINGS_VERSION 2
 
 // Persisted under one key so a settings change is a single read and write.
 typedef struct {
   int version;
   char colorway[16];
   bool show_date;
+  bool show_minute_highlight;
   WidgetKind top;
   WidgetKind bottom;
   DateFormat date_format;
@@ -45,6 +50,7 @@ static void settings_defaults(void) {
   s_settings.version = SETTINGS_VERSION;
   snprintf(s_settings.colorway, sizeof(s_settings.colorway), "prism");
   s_settings.show_date = true;
+  s_settings.show_minute_highlight = true;
   s_settings.top = WidgetBattery;
   s_settings.bottom = WidgetDate;
   s_settings.date_format = DateWdayD;
@@ -132,6 +138,7 @@ static void layer_update(Layer *layer, GContext *ctx) {
     .cw = colorway_find(s_settings.colorway),
     .now = tick,
     .show_date = s_settings.show_date,
+    .show_minute_highlight = s_settings.show_minute_highlight,
     .connected = connection_service_peek_pebble_app_connection(),
     .top_text = top,
     .bottom_text = bottom,
@@ -173,6 +180,9 @@ static void inbox_received(DictionaryIterator *iter, void *context) {
 
   if ((t = dict_find(iter, MESSAGE_KEY_ShowDate)))
     s_settings.show_date = t->value->int32 != 0;
+
+  if ((t = dict_find(iter, MESSAGE_KEY_MinuteHighlight)))
+    s_settings.show_minute_highlight = t->value->int32 != 0;
 
   if ((t = dict_find(iter, MESSAGE_KEY_TopWidget)))
     s_settings.top = widget_kind_from_string(t->value->cstring);

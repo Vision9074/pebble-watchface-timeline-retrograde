@@ -36,8 +36,10 @@
 #define U_MIN_TIP 16
 #define U_HUB 7
 
-static const int RING_UNITS[] = { 68, 56, 44, 32, 20 };
-#define RING_COUNT 5
+// Guilloche spacing. Six lines at 10 units apart rather than five at 12, which
+// packs them closer to the density on the real dial.
+static const int RING_UNITS[] = { 70, 60, 50, 40, 30, 20 };
+#define RING_COUNT 6
 
 static const char *HOUR_LABELS[] = { "12", "1", "2", "3", "4", "5", "6",
                                      "7", "8", "9", "10", "11", "12" };
@@ -260,13 +262,28 @@ void dial_draw(GContext *ctx, GRect bounds, const DialState *st) {
       GOvalScaleModeFitCircle, L.band_out - L.band_in,
       DEG_TO_TRIGANGLE(ANG_START), DEG_TO_TRIGANGLE(ANG_START + ANG_SPAN));
 
+  // The face is a cushion, not a disc: a semicircle around the pivot on the
+  // right, squared off to the left edge. It has to match the guilloche, whose
+  // lines run straight out that way - filled as a plain circle the face curves
+  // away from them and they finish on the outer colour instead.
   graphics_context_set_fill_color(ctx, hex(cw->dial));
   graphics_fill_circle(ctx, L.pivot, L.band_in);
+  graphics_fill_rect(ctx,
+      GRect(0, L.pivot.y - L.band_in, L.pivot.x, L.band_in * 2), 0, GCornerNone);
 
+  // Guilloche. The Xeric dial is a cushion, not a disc, so these are not rings:
+  // each line curves around the pivot on the right, then breaks into a straight
+  // run out to the left edge of the face instead of closing on itself.
   graphics_context_set_stroke_color(ctx, hex(cw->ring));
   graphics_context_set_stroke_width(ctx, 1);
-  for (int i = 0; i < RING_COUNT; i++)
-    graphics_draw_circle(ctx, L.pivot, L.rings[i]);
+  for (int i = 0; i < RING_COUNT; i++) {
+    const int r = L.rings[i];
+    graphics_draw_arc(ctx,
+        GRect(L.pivot.x - r, L.pivot.y - r, r * 2, r * 2),
+        GOvalScaleModeFitCircle, DEG_TO_TRIGANGLE(0), DEG_TO_TRIGANGLE(180));
+    graphics_draw_line(ctx, GPoint(0, L.pivot.y - r), GPoint(L.pivot.x, L.pivot.y - r));
+    graphics_draw_line(ctx, GPoint(0, L.pivot.y + r), GPoint(L.pivot.x, L.pivot.y + r));
+  }
 
   // Hour batons and numerals. The active hour is drawn last, after the hands,
   // so the minute hand can never hide the hour being read.
@@ -307,7 +324,13 @@ void dial_draw(GContext *ctx, GRect bounds, const DialState *st) {
     graphics_context_set_stroke_width(ctx, 1);
     graphics_draw_line(ctx, GPoint(x0, t.y), GPoint(x1, t.y));
 
-    if ((i % 2) == 0 && abs(t.y - active.y) >= 14) {
+    // A printed label is only suppressed to make way for the live read-out.
+    // With the highlight off there is nothing to collide with, so all seven
+    // stay put.
+    const bool clear_of_readout =
+        !st->show_minute_highlight || abs(t.y - active.y) >= 14;
+
+    if ((i % 2) == 0 && clear_of_readout) {
       snprintf(label, sizeof(label), "%02d", m);
       graphics_context_set_text_color(ctx, scale_text_at(cw, m));
       text_right(ctx, label, L.small, L.label_r, t.y, 16);
@@ -343,18 +366,22 @@ void dial_draw(GContext *ctx, GRect bounds, const DialState *st) {
         GPoint(L.bt_center.x + d, L.bt_center.y + d));
   }
 
-  // The active minute keeps its own connector and read-out so the exact value
-  // is legible between the printed ten minute labels.
-  const GColor active_color = highlight_at(cw, minutes);
-  char active_label[4];
-  snprintf(active_label, sizeof(active_label), "%02d", minutes);
-  graphics_context_set_stroke_color(ctx, active_color);
-  graphics_context_set_stroke_width(ctx, 3);
-  graphics_draw_line(ctx,
-      GPoint(hair_start(active.x, active.y), active.y),
-      GPoint(L.hair_x, active.y));
-  graphics_context_set_text_color(ctx, active_color);
-  text_right(ctx, active_label, L.small_bold, L.label_r, active.y, 16);
+  // The active minute can keep its own connector and read-out so the exact
+  // value is legible between the printed ten minute labels. No mechanical
+  // watch does this, so it is optional; with it off the dial reads purely off
+  // the hand, as the real one does.
+  if (st->show_minute_highlight) {
+    const GColor active_color = highlight_at(cw, minutes);
+    char active_label[4];
+    snprintf(active_label, sizeof(active_label), "%02d", minutes);
+    graphics_context_set_stroke_color(ctx, active_color);
+    graphics_context_set_stroke_width(ctx, 3);
+    graphics_draw_line(ctx,
+        GPoint(hair_start(active.x, active.y), active.y),
+        GPoint(L.hair_x, active.y));
+    graphics_context_set_text_color(ctx, active_color);
+    text_right(ctx, active_label, L.small_bold, L.label_r, active.y, 16);
+  }
 
   draw_hand(ctx, hour_angle, L.hour_len, L.hour_tip,
             hex(cw->hour_edge), hex(cw->hour_fill), 7, 3, 11, 7);
@@ -370,9 +397,6 @@ void dial_draw(GContext *ctx, GRect bounds, const DialState *st) {
   text_centered(ctx, HOUR_LABELS[hour12], L.small_bold,
                 polar(angle_at(hour12, 12), L.hournum), 22, 16);
 
-  // Case edge.
-  graphics_context_set_stroke_color(ctx, hex(cw->case_color));
-  graphics_context_set_stroke_width(ctx, 1);
-  graphics_draw_round_rect(ctx, bounds, 10);
-  graphics_draw_round_rect(ctx, GRect(1, 1, bounds.size.w - 2, bounds.size.h - 2), 9);
+  // No case edge is drawn: the dial runs to the screen border so the face sits
+  // flush with the watch's own bezel rather than inside a painted one.
 }

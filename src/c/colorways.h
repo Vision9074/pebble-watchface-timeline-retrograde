@@ -34,7 +34,6 @@ typedef struct {
   uint32_t date_face;
   uint32_t date_text;
   uint32_t info;
-  uint32_t case_color;
   bool rainbow;          // true only for Prism, which has the rainbow scale
 } Colorway;
 

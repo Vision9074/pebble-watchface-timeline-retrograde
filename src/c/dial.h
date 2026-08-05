@@ -11,6 +11,7 @@ typedef struct {
   const Colorway *cw;
   struct tm *now;
   bool show_date;
+  bool show_minute_highlight;
   bool connected;
   const char *top_text;
   const char *bottom_text;

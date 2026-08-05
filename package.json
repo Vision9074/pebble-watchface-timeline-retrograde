@@ -1,5 +1,5 @@
 {
-    "author": "vision9074",
+    "author": "Vision9074",
     "dependencies": {
         "@rebble/clay": "^1.0.4"
     },
@@ -22,7 +22,8 @@
             "BottomWidget",
             "DateFormat",
             "TempUnits",
-            "WeatherTemp"
+            "WeatherTemp",
+            "MinuteHighlight"
         ],
         "projectType": "native",
         "resources": {
@@ -37,5 +38,5 @@
             "watchface": true
         }
     },
-    "version": "1.0.0"
+    "version": "1.0.3"
 }

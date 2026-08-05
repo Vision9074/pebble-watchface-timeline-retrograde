@@ -17,7 +17,7 @@ const Colorway COLORWAYS[COLORWAY_COUNT] = {
     .min_fill = 0xFFFFFF, .min_edge = 0x000000,
     .pivot_fill = 0xAAAAAA, .pivot_edge = 0x000000,
     .date_ring = 0x00AAAA, .date_face = 0xFFFFFF, .date_text = 0x000000,
-    .info = 0xAAAAAA, .case_color = 0xAAAAAA, .rainbow = true },
+    .info = 0xAAAAAA, .rainbow = true },
 
   { .id = "purple",
     .dial_outer = 0x000000, .dial = 0x550055, .ring = 0xAA00AA,
@@ -27,7 +27,7 @@ const Colorway COLORWAYS[COLORWAY_COUNT] = {
     .min_fill = 0xFFFFFF, .min_edge = 0x000000,
     .pivot_fill = 0xAAAAAA, .pivot_edge = 0x000000,
     .date_ring = 0xAAAAAA, .date_face = 0xFFFFFF, .date_text = 0x000000,
-    .info = 0xAAAAAA, .case_color = 0xAAAAAA, .rainbow = false },
+    .info = 0xAAAAAA, .rainbow = false },
 
   { .id = "mint",                                    // white ring, red minute hand
     .dial_outer = 0x00AAAA, .dial = 0x55AAAA, .ring = 0x00AAAA,
@@ -37,7 +37,7 @@ const Colorway COLORWAYS[COLORWAY_COUNT] = {
     .min_fill = 0xFF0000, .min_edge = 0x000000,
     .pivot_fill = 0xFFFFFF, .pivot_edge = 0x000000,
     .date_ring = 0xAAAAAA, .date_face = 0xFFFFFF, .date_text = 0x000000,
-    .info = 0x000000, .case_color = 0xFFFFFF, .rainbow = false },
+    .info = 0x000000, .rainbow = false },
 
   { .id = "goldblack",                               // gold ring on black
     .dial_outer = 0x000000, .dial = 0x000000, .ring = 0x555555,
@@ -47,7 +47,7 @@ const Colorway COLORWAYS[COLORWAY_COUNT] = {
     .min_fill = 0xFFFFFF, .min_edge = 0x000000,
     .pivot_fill = 0xFFAA00, .pivot_edge = 0x000000,
     .date_ring = 0xAAAA00, .date_face = 0xFFFFFF, .date_text = 0x000000,
-    .info = 0xAAAA00, .case_color = 0xFFAA00, .rainbow = false },
+    .info = 0xAAAA00, .rainbow = false },
 
   { .id = "blue",
     .dial_outer = 0x0000AA, .dial = 0x0055AA, .ring = 0x0000AA,
@@ -57,7 +57,7 @@ const Colorway COLORWAYS[COLORWAY_COUNT] = {
     .min_fill = 0xFFFFFF, .min_edge = 0x000000,
     .pivot_fill = 0xFFFFFF, .pivot_edge = 0x000000,
     .date_ring = 0xAAAAAA, .date_face = 0xFFFFFF, .date_text = 0x000000,
-    .info = 0xFFFFFF, .case_color = 0xFFFFFF, .rainbow = false },
+    .info = 0xFFFFFF, .rainbow = false },
 
   { .id = "twotone",                                 // silver dial, gold ring
     .dial_outer = 0xAAAAAA, .dial = 0xFFFFFF, .ring = 0xAAAAAA,
@@ -67,7 +67,7 @@ const Colorway COLORWAYS[COLORWAY_COUNT] = {
     .min_fill = 0x555555, .min_edge = 0x000000,
     .pivot_fill = 0xAAAA00, .pivot_edge = 0x000000,
     .date_ring = 0xAAAA00, .date_face = 0xFFFFFF, .date_text = 0x000000,
-    .info = 0x555555, .case_color = 0xFFAA00, .rainbow = false },
+    .info = 0x555555, .rainbow = false },
 
   { .id = "coral",                                   // salmon dial, teal hand
     .dial_outer = 0xAA5555, .dial = 0xFF5555, .ring = 0xAA5555,
@@ -77,7 +77,7 @@ const Colorway COLORWAYS[COLORWAY_COUNT] = {
     .min_fill = 0x00AAAA, .min_edge = 0x000000,
     .pivot_fill = 0xFFFFFF, .pivot_edge = 0x000000,
     .date_ring = 0xAAAAAA, .date_face = 0xFFFFFF, .date_text = 0x000000,
-    .info = 0x000000, .case_color = 0xFFFFFF, .rainbow = false },
+    .info = 0x000000, .rainbow = false },
 
   { .id = "silver",
     .dial_outer = 0xAAAAAA, .dial = 0xFFFFFF, .ring = 0xAAAAAA,
@@ -87,7 +87,7 @@ const Colorway COLORWAYS[COLORWAY_COUNT] = {
     .min_fill = 0x000000, .min_edge = 0xFFFFFF,
     .pivot_fill = 0x555555, .pivot_edge = 0x000000,
     .date_ring = 0x555555, .date_face = 0xFFFFFF, .date_text = 0x000000,
-    .info = 0x000000, .case_color = 0xFFFFFF, .rainbow = false }
+    .info = 0x000000, .rainbow = false }
 };
 
 const Colorway *colorway_find(const char *id) {

@@ -47,6 +47,13 @@ module.exports = [
                 label: "Date Aperture",
                 description: "The round date window on the dial, separate from the complications below.",
                 defaultValue: true
+            },
+            {
+                type: "toggle",
+                messageKey: "MinuteHighlight",
+                label: "Minute Highlight",
+                description: "Marks the exact current minute on the scale and prints its value. No mechanical watch does this; turn it off to read the minutes from the hand alone.",
+                defaultValue: true
             }
         ]
     },
