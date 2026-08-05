@@ -1,0 +1,41 @@
+{
+    "author": "vision9074",
+    "dependencies": {
+        "@rebble/clay": "^1.0.4"
+    },
+    "keywords": [
+        "pebble-app"
+    ],
+    "name": "timeline-retro",
+    "pebble": {
+        "capabilities": [
+            "location",
+            "configurable",
+            "health"
+        ],
+        "displayName": "Timeline Retrograde",
+        "enableMultiJS": true,
+        "messageKeys": [
+            "Colorway",
+            "ShowDate",
+            "TopWidget",
+            "BottomWidget",
+            "DateFormat",
+            "TempUnits",
+            "WeatherTemp"
+        ],
+        "projectType": "native",
+        "resources": {
+            "media": []
+        },
+        "sdkVersion": "3",
+        "targetPlatforms": [
+            "emery"
+        ],
+        "uuid": "275195d0-e3db-491b-bb00-521a2a693ce5",
+        "watchapp": {
+            "watchface": true
+        }
+    },
+    "version": "1.0.0"
+}
