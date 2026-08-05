@@ -74,7 +74,10 @@ static struct {
   GPoint bt_center;
   int bt_r;
 
-  GFont small, small_bold, big_bold;
+  // Everything is bold. Emery's panel is smaller and dimmer than the emulator
+  // makes it look, and regular weight numerals that read fine on screen are
+  // hard work on the wrist.
+  GFont small_bold, big_bold;
   GFont slot_fonts[SLOT_FONT_COUNT];
 } L;
 
@@ -130,7 +133,6 @@ void dial_layout(GRect bounds) {
   L.bt_center = GPoint(scale_unit(28, bounds), L.pivot.y + scale_unit(45, bounds));
   L.bt_r = scale_unit(8, bounds);
 
-  L.small = fonts_get_system_font(FONT_KEY_GOTHIC_14);
   L.small_bold = fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD);
   L.big_bold = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
 
@@ -299,7 +301,7 @@ void dial_draw(GContext *ctx, GRect bounds, const DialState *st) {
     if (i == hour12)
       continue;
     const GPoint c = polar(angle_at(i, 12), L.hournum);
-    text_centered(ctx, HOUR_LABELS[i], L.small, c, 22, 16);
+    text_centered(ctx, HOUR_LABELS[i], L.small_bold, c, 22, 16);
   }
 
   // Minute scale: a tick a minute, longer every five and ten.
@@ -333,7 +335,7 @@ void dial_draw(GContext *ctx, GRect bounds, const DialState *st) {
     if ((i % 2) == 0 && clear_of_readout) {
       snprintf(label, sizeof(label), "%02d", m);
       graphics_context_set_text_color(ctx, scale_text_at(cw, m));
-      text_right(ctx, label, L.small, L.label_r, t.y, 16);
+      text_right(ctx, label, L.small_bold, L.label_r, t.y, 16);
     }
   }
 

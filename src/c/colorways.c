@@ -62,7 +62,9 @@ const Colorway COLORWAYS[COLORWAY_COUNT] = {
   { .id = "twotone",                                 // silver dial, gold ring
     .dial_outer = 0xAAAAAA, .dial = 0xFFFFFF, .ring = 0xAAAAAA,
     .band = 0xAAAA00, .hour_num = 0x000000, .baton = 0xFFAA00,
-    .scale = 0x555555, .scale_text = 0x555555, .highlight = 0x000000,
+    // Scale text black rather than 0x555555: this dial has the same mid grey
+    // surround as All Silver, so it had the same vanishing act.
+    .scale = 0x555555, .scale_text = 0x000000, .highlight = 0x000000,
     .hour_fill = 0x555555, .hour_edge = 0x000000,
     .min_fill = 0x555555, .min_edge = 0x000000,
     .pivot_fill = 0xAAAA00, .pivot_edge = 0x000000,
@@ -79,14 +81,18 @@ const Colorway COLORWAYS[COLORWAY_COUNT] = {
     .date_ring = 0xAAAAAA, .date_face = 0xFFFFFF, .date_text = 0x000000,
     .info = 0x000000, .rainbow = false },
 
+  // All Silver. Every marking is black: the numerals used to sit on a mid grey
+  // chapter ring and the scale labels were grey on grey, which all but vanished
+  // on the watch even though it read acceptably in the emulator. The ring is
+  // now white and nothing on this dial is drawn in a mid tone.
   { .id = "silver",
     .dial_outer = 0xAAAAAA, .dial = 0xFFFFFF, .ring = 0xAAAAAA,
-    .band = 0xAAAAAA, .hour_num = 0x000000, .baton = 0x555555,
-    .scale = 0x000000, .scale_text = 0x555555, .highlight = 0x000000,
+    .band = 0xFFFFFF, .hour_num = 0x000000, .baton = 0x000000,
+    .scale = 0x000000, .scale_text = 0x000000, .highlight = 0x000000,
     .hour_fill = 0xFFFFFF, .hour_edge = 0x000000,
     .min_fill = 0x000000, .min_edge = 0xFFFFFF,
     .pivot_fill = 0x555555, .pivot_edge = 0x000000,
-    .date_ring = 0x555555, .date_face = 0xFFFFFF, .date_text = 0x000000,
+    .date_ring = 0x000000, .date_face = 0xFFFFFF, .date_text = 0x000000,
     .info = 0x000000, .rainbow = false }
 };
 
