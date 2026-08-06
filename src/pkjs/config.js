@@ -1,7 +1,5 @@
-// Settings page for Timeline Retrograde, an unofficial watchface inspired by
-// the Xeric Timeline Retrograde Automatic. Not affiliated with or endorsed by
-// Xeric Watches; the colourway names identify the models each dial is drawn
-// from. Watchface by vision9074. See NOTICE.
+// Clay settings page. Not affiliated with or endorsed by Xeric Watches;
+// colorway names identify the models each dial is drawn from. See NOTICE.
 
 var WIDGET_OPTIONS = [
     { label: "Time", value: "time" },
@@ -52,7 +50,7 @@ module.exports = [
                 type: "toggle",
                 messageKey: "MinuteHighlight",
                 label: "Minute Highlight",
-                description: "Marks the exact current minute on the scale and prints its value. No mechanical watch does this, so it is off by default; turn it on to read the exact minute without the hand.",
+                description: "Marks the current minute on the scale and prints its value. No mechanical watch does this, so it is off by default.",
                 defaultValue: false
             }
         ]
@@ -83,7 +81,7 @@ module.exports = [
                 messageKey: "DateFormat",
                 defaultValue: "wd_d",
                 label: "Date Format",
-                description: "Used when a complication is set to Date. Only formats that fit the slot are offered.",
+                description: "Used when a complication is set to Date. Only formats that fit a slot are offered.",
                 options: [
                     { label: "Tue 4", value: "wd_d" },
                     { label: "Tue 04", value: "wd_dd" },
@@ -100,11 +98,22 @@ module.exports = [
                 messageKey: "TempUnits",
                 defaultValue: "f",
                 label: "Temperature",
-                description: "Used when a complication is set to Weather. Readings come from Open-Meteo and need location access.",
+                description: "Used when a complication is set to Weather. Readings come from Open-Meteo, which needs no account.",
                 options: [
                     { label: "Fahrenheit", value: "f" },
                     { label: "Celsius", value: "c" }
                 ]
+            },
+            {
+                type: "input",
+                messageKey: "WeatherLocation",
+                defaultValue: "",
+                label: "Weather Location",
+                description: "Leave blank to use the phone's location. Otherwise enter a place name like Portland, Maine, a US ZIP code, or coordinates as 43.66,-70.26.",
+                attributes: {
+                    placeholder: "Phone location",
+                    maxlength: 64
+                }
             }
         ]
     },

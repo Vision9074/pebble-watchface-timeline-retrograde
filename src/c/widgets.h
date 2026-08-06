@@ -1,8 +1,6 @@
 // The two selectable complications.
 //
-// Each renders as one short string. The dial keeps the slots narrow so the
-// hands can sweep past without colliding, so nothing here should produce more
-// than about six characters.
+// Each renders as one short string; slots fit about six characters.
 
 #pragma once
 
@@ -29,7 +27,7 @@ typedef enum {
   DateWday         // Tue
 } DateFormat;
 
-// Everything a complication might need to render itself.
+// Everything a complication needs to render itself.
 typedef struct {
   struct tm *now;
   DateFormat date_format;

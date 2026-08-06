@@ -1,12 +1,12 @@
 // Palettes modelled on the Xeric Timeline Retrograde Automatic range.
 //
-// The names identify which Xeric model each palette is drawn from, so wearers
-// can recognise the dial they are choosing. The colour values were sampled by
-// eye and quantised to the Pebble display; they approximate the real watches
-// rather than reproducing any Xeric specification. See NOTICE.
+// Names identify the Xeric model each palette is drawn from. Values were
+// measured off product photographs and quantised to the Pebble display; they
+// approximate the real watches rather than reproducing any Xeric
+// specification. Entries that trade a measured colour for legibility say so.
+// See NOTICE.
 //
-// Colours are written as 0xRRGGBB with every channel restricted to
-// 00/55/AA/FF, which is exactly the Pebble 64-colour display's gamut, so
+// Channels are restricted to 00/55/AA/FF, the Pebble 64-colour gamut, so
 // GColorFromHEX maps them without dithering.
 
 #pragma once
@@ -15,24 +15,24 @@
 
 typedef struct {
   const char *id;
-  uint32_t dial_outer;
-  uint32_t dial;
-  uint32_t ring;
-  uint32_t band;
-  uint32_t hour_num;
-  uint32_t baton;
-  uint32_t scale;
-  uint32_t scale_text;
-  uint32_t highlight;
-  uint32_t hour_fill;
-  uint32_t hour_edge;
-  uint32_t min_fill;
-  uint32_t min_edge;
-  uint32_t date_ring;
-  uint32_t date_face;
-  uint32_t date_text;
-  uint32_t info;
-  bool rainbow;          // true only for Prism, which has the rainbow scale
+  uint32_t dial_outer;   // surround, outside the chapter ring
+  uint32_t dial;         // cushion face, inside it
+  uint32_t ring;         // guilloche lines on the cushion
+  uint32_t band;         // chapter ring carrying the hour scale
+  uint32_t hour_num;     // hour numerals on it
+  uint32_t baton;        // applied markers at its outer edge
+  uint32_t scale;        // minute ticks and their connectors
+  uint32_t scale_text;   // printed minute labels
+  uint32_t highlight;    // live minute read-out, and a charging battery
+  uint32_t hour_fill;    // hour hand body
+  uint32_t hour_edge;    // its border and hub cap
+  uint32_t min_fill;     // minute hand body
+  uint32_t min_edge;     // its border and hub cap
+  uint32_t date_ring;    // surround of the date aperture
+  uint32_t date_face;    // disc showing through it
+  uint32_t date_text;    // the date itself
+  uint32_t info;         // complications
+  bool rainbow;          // Prism only; its minute scale runs the spectrum
 } Colorway;
 
 #define COLORWAY_COUNT 8
@@ -41,5 +41,5 @@ typedef struct {
 extern const Colorway COLORWAYS[COLORWAY_COUNT];
 extern const uint32_t RAINBOW[RAINBOW_COUNT];
 
-// Falls back to Prism for an unknown id rather than failing.
+// Returns Prism for an unknown id.
 const Colorway *colorway_find(const char *id);
