@@ -1,1 +1,148 @@
-# pebble-watchface-timeline-retrograde
+# Timeline Retrograde
+
+An unofficial Pebble Time 2 watchface inspired by the [Xeric Timeline
+Retrograde Automatic](https://www.xeric.com/collections/timeline-retrograde-automatic-watches).
+
+> Not affiliated with, endorsed by, or produced by Xeric Watches. "Xeric" and
+> "Timeline Retrograde" are their trademarks, used here only to identify the
+> watch this face imitates. No Xeric logo or artwork is reproduced — the
+> watchface ships no image or font resources at all, and every element is drawn
+> from primitives at runtime. See [NOTICE](NOTICE).
+
+Both hands share a single pivot on the left edge of the dial and sweep the same
+108 degree arc: the short hand crosses a twelve hour scale, the long hand a
+sixty minute scale, and each flies back to the top when it runs out of arc. The
+Xeric logo is not reproduced; the space it occupies on the real watch holds a
+complication instead.
+
+CloudPebble project: <https://cloudpebble.repebble.com/ide/project/24194>
+
+## Why C and not Alloy
+
+This began in Alloy and had to be rewritten. Alloy compiles a project's
+JavaScript as a **mod**, which runs inside a host XS machine it does not get to
+size, and the resulting heap is too small for this dial plus two
+complications - it builds cleanly and then aborts at startup with
+`xsPlatform.c:125: fxAbort memory full`.
+
+Three things were tried and none of them work:
+
+- **Optimising under it.** Colours packed into integers, the colourway table
+  flattened into one `Uint32Array`, day and month names packed into two strings,
+  per-redraw allocations hoisted. Still aborted.
+- **A `"creation"` block in the manifest.** Ignored, because a mod cannot
+  configure its host. The build succeeds and nothing changes.
+- **`ModdableCreationRecord` in `mdbl.c`.** It carries `recordSize`, `flags` and
+  `fxBuildFFI`, and nothing that sizes memory. Eight candidate field names were
+  put to the compiler in one build and all were rejected.
+
+The build log's memory report shows about 127 KB of RAM free on Emery. That is
+real, but Alloy cannot reach it. C can, and it also reads health, heart rate and
+`clock_is_24h_style()` directly rather than through Alloy's FFI bridge.
+
+## Layout
+
+Geometry is written in 200x228 design units and scaled to the screen in
+`dial_layout`, so the numbers below are readable directly in `dial.c`.
+
+| Element | Radius from pivot |
+| --- | --- |
+| Guilloche | 18, 25, 32, 39, 46, 53, 60, 67, 74 |
+| Dial face / chapter band inner | 78 |
+| Hour hand length | 86 |
+| Hour numerals | 89 |
+| Hour batons | 102 to 108 |
+| Chapter band outer | 112 |
+| Minute ticks | 111 to 119 / 124 / 128 |
+| Minute hand length | 118 |
+
+These radii were measured off the product photography rather than estimated: a
+polar grid centred on the pivot, read against the 2400px dial shots, and scaled
+by the hour numerals' own radius. The band, batons and numerals all land within
+a few units of the real watch.
+
+The guilloche lines are not rings. The real dial is a cushion, not a disc, so
+each line arcs around the pivot on the right and then breaks into a straight
+run out to the left edge of the face rather than closing on itself. Nine lines
+seven units apart is the practical ceiling before 1px strokes start interfering
+with each other.
+
+Nothing is drawn at the screen border. The dial bleeds to the edge so the face
+sits flush with the watch's own bezel instead of inside a painted one.
+
+Because the hands only ever sweep 36 to 144 degrees, the left of the dial is
+permanently clear. The two complications sit in the corners *outside* the face
+entirely - above y=36 and below y=192 - where nothing else is drawn, so they
+never sit on top of the guilloche.
+
+Each reading is set in the largest of Gothic 28/24/18/14 Bold that fits the
+66 unit slot, so a short value like `72%` fills its corner as fully as a long
+one like `Wed 24`.
+
+The minute scale is set in Gothic 18 Bold; the twelve hour numerals cannot be.
+They land 14 pixels apart on the arc and an 18 point digit inks about 13 of
+those, so the ring keeps Gothic 14 Bold. Widening the arc to the 118 degrees the
+real dial uses buys about a pixel, and moving the numerals out far enough to
+earn the space pushes the minute scale off the screen.
+
+## Complications
+
+Either slot can show Time, Date, Battery, Steps, Heart Rate, Weather or
+nothing, chosen in the settings page.
+
+- **Time** follows the watch's own 12/24 hour setting. No am/pm marker: it will
+  not fit, and an analogue dial does not distinguish morning from evening
+  either.
+- **Date** offers eight formats, all short enough for the slot. This is separate
+  from the round date aperture on the dial, which has its own toggle.
+- **Steps** abbreviate above 999, so 7240 reads as `7.2k`.
+- **Heart Rate** only samples while it is on screen, once a minute.
+- **Weather** is the one reading the watch cannot source itself. The phone
+  fetches it from [Open-Meteo](https://open-meteo.com), which needs no API key
+  or account, and pushes the temperature over AppMessage. Shows `--` until the
+  first reading arrives.
+
+  **Weather Location** is blank by default, which uses the phone's own location.
+  Set it to a place name, a US ZIP code, or a `lat,lon` pair to pin the reading
+  somewhere else - handy if the phone's location is off, or to watch the weather
+  where you are headed. Names go through Open-Meteo's geocoder, whose answer is
+  cached against the exact text that produced it, so each place is looked up
+  once. Coordinates skip the geocoder entirely, and a set location means the GPS
+  is never woken at all.
+
+Two dial elements have their own toggles: the round **date aperture**, and the
+**minute highlight**, which marks the current minute on the scale and prints its
+value. No mechanical watch does the latter, so it is off by default.
+
+## Colourways
+
+Eight palettes from the real range: Prism, Purple, Mint, Gold Black, Blue,
+Two-tone Gold Silver, Salmon and All Silver. Prism is the only one with the
+rainbow minute scale. Every channel is 00/55/AA/FF, exactly the Pebble
+64-colour gamut, so `GColorFromHEX` maps them without dithering.
+
+Colours were sampled from the product photography with percentile filtering, to
+get past the vignetting that makes a dial read darker at its edges than it is.
+Two palettes deliberately depart from the measurement, and say so at the entry:
+All Silver's dial is really a mid grey, and both gold dials measure closer to
+champagne than to gold.
+
+Emery is colour e-paper and renders considerably more muted than an LCD - pure
+white reads as light grey. Contrast relationships hold, so legibility is
+unaffected, but do not expect the saturation the hex values suggest.
+
+## Files
+
+| File | |
+| --- | --- |
+| `src/c/main.c` | Lifecycle, settings, health, AppMessage |
+| `src/c/dial.c` | All drawing |
+| `src/c/colorways.c` | The eight palettes |
+| `src/c/widgets.c` | Complication text |
+| `src/pkjs/config.js` | Clay settings page |
+| `src/pkjs/index.js` | Weather fetch and location lookup |
+| `store/` | Colourway screenshots for the appstore listing |
+
+CloudPebble keeps the platform list, message keys, capabilities and the
+`@rebble/clay` dependency in its Settings and Dependencies panes rather than in
+a file, so those must be changed there.
