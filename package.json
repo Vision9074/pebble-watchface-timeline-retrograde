@@ -32,12 +32,16 @@
         },
         "sdkVersion": "3",
         "targetPlatforms": [
-            "emery"
+            "aplite",
+            "basalt",
+            "diorite",
+            "emery",
+            "flint"
         ],
         "uuid": "275195d0-e3db-491b-bb00-521a2a693ce5",
         "watchapp": {
             "watchface": true
         }
     },
-    "version": "1.1.1"
+    "version": "1.2.0"
 }

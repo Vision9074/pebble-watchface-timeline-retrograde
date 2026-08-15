@@ -98,12 +98,64 @@ const Colorway COLORWAYS[COLORWAY_COUNT] = {
     .info = 0x000000, .rainbow = false }
 };
 
+#ifdef PBL_BW
+// A one bit display cannot carry these palettes. Every mid tone dithers into
+// noise and the eight dials collapse onto the same two shades, so each resolves
+// to one of the pair below, picked by whether its own dial is dark or light.
+// The choice still changes the face, and nothing is drawn in a tone the screen
+// has to fake.
+//
+// .ring matches .dial in both: the guilloche has no monochrome equivalent and
+// dial.c does not draw it on these platforms.
+static const Colorway MONO_DARK = {
+  .id = "mono", .dial_outer = 0x000000, .dial = 0x000000, .ring = 0x000000,
+  // Band carries no fill: it is the same tone as the dial, and the chapter ring
+  // is read from its batons and numerals alone. Filled white it merged with the
+  // minute ticks just outside it - both are the only other white on the face -
+  // and the two together read as one ragged blob rather than a ring and a scale.
+  .band = 0x000000, .hour_num = 0xFFFFFF, .baton = 0xFFFFFF,
+  .scale = 0xFFFFFF, .scale_text = 0xFFFFFF, .highlight = 0xFFFFFF,
+  .hour_fill = 0xFFFFFF, .hour_edge = 0x000000,
+  .min_fill = 0xFFFFFF, .min_edge = 0x000000,
+  .date_ring = 0xFFFFFF, .date_face = 0xFFFFFF, .date_text = 0x000000,
+  .info = 0xFFFFFF, .rainbow = false
+};
+
+static const Colorway MONO_LIGHT = {
+  .id = "mono", .dial_outer = 0xFFFFFF, .dial = 0xFFFFFF, .ring = 0xFFFFFF,
+  .band = 0xFFFFFF, .hour_num = 0x000000, .baton = 0x000000,
+  .scale = 0x000000, .scale_text = 0x000000, .highlight = 0x000000,
+  .hour_fill = 0x000000, .hour_edge = 0xFFFFFF,
+  .min_fill = 0x000000, .min_edge = 0xFFFFFF,
+  .date_ring = 0x000000, .date_face = 0xFFFFFF, .date_text = 0x000000,
+  .info = 0x000000, .rainbow = false
+};
+
+// Weighted luminance, not a channel sum: the eye takes most of its brightness
+// from green. Purple is the palette that turns on it - 0xAA55AA sums light and
+// weighs dark, and it is a dark dial to look at.
+static const Colorway *monochrome(const Colorway *cw) {
+  const uint32_t d = cw->dial;
+  const int r = (d >> 16) & 0xFF;
+  const int g = (d >> 8) & 0xFF;
+  const int b = d & 0xFF;
+  return (r * 30 + g * 59 + b * 11) / 100 < 128 ? &MONO_DARK : &MONO_LIGHT;
+}
+#endif
+
 const Colorway *colorway_find(const char *id) {
+  const Colorway *found = &COLORWAYS[0];
   if (id) {
     for (int i = 0; i < COLORWAY_COUNT; i++) {
-      if (strcmp(COLORWAYS[i].id, id) == 0)
-        return &COLORWAYS[i];
+      if (strcmp(COLORWAYS[i].id, id) == 0) {
+        found = &COLORWAYS[i];
+        break;
+      }
     }
   }
-  return &COLORWAYS[0];
+#ifdef PBL_BW
+  return monochrome(found);
+#else
+  return found;
+#endif
 }

@@ -74,9 +74,13 @@ static bool uses_health(WidgetKind k) {
   return k == WidgetSteps || k == WidgetHeart;
 }
 
+// Guarded with its only caller: aplite has no health service, and an
+// unconditional definition is dead code the compiler warns about there.
+#if defined(PBL_HEALTH)
 static bool uses_heart(WidgetKind k) {
   return k == WidgetHeart;
 }
+#endif
 
 static void apply_heart_rate_sampling(void) {
 #if defined(PBL_HEALTH)

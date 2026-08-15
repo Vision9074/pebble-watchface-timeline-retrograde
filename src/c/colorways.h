@@ -41,5 +41,6 @@ typedef struct {
 extern const Colorway COLORWAYS[COLORWAY_COUNT];
 extern const uint32_t RAINBOW[RAINBOW_COUNT];
 
-// Returns Prism for an unknown id.
+// Returns Prism for an unknown id. On a one bit display every palette resolves
+// to a monochrome pair instead - see colorways.c.
 const Colorway *colorway_find(const char *id);
