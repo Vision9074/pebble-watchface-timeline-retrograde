@@ -15,6 +15,7 @@
         ],
         "displayName": "Timeline Retrograde",
         "enableMultiJS": true,
+        "manifestVersion": 2,
         "messageKeys": [
             "Colorway",
             "ShowDate",
@@ -38,10 +39,22 @@
             "emery",
             "flint"
         ],
+        "usesPermissions": [
+            {
+                "name": "Internet",
+                "parameters": {
+                    "domains": [
+                        "open-meteo.com"
+                    ]
+                }
+            },
+            "Location",
+            "Health"
+        ],
         "uuid": "275195d0-e3db-491b-bb00-521a2a693ce5",
         "watchapp": {
             "watchface": true
         }
     },
-    "version": "1.2.0"
+    "version": "1.2.1"
 }
