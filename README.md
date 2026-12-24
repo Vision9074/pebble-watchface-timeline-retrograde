@@ -1,7 +1,14 @@
 # Timeline Retrograde
 
-An unofficial Pebble Time 2 watchface inspired by the [Xeric Timeline
-Retrograde Automatic](https://www.xeric.com/collections/timeline-retrograde-automatic-watches).
+An unofficial Pebble watchface inspired by the [Xeric Timeline Retrograde
+Automatic](https://www.xeric.com/collections/timeline-retrograde-automatic-watches).
+
+Builds for the five rectangular platforms: **emery** (Pebble Time 2, 200×228,
+colour), **basalt** (Pebble Time, 144×168, colour), and **aplite**, **diorite**
+and **flint** (144×168, black and white). The round platforms — chalk and
+gabbro — are not supported: the pivot sits on the left edge of the dial and the
+two complications live in the corners beside it, and a circle has no corners to
+put them in.
 
 > Not affiliated with, endorsed by, or produced by Xeric Watches. "Xeric" and
 > "Timeline Retrograde" are their trademarks, used here only to identify the
@@ -79,11 +86,12 @@ Each reading is set in the largest of Gothic 28/24/18/14 Bold that fits the
 66 unit slot, so a short value like `72%` fills its corner as fully as a long
 one like `Wed 24`.
 
-The minute scale is set in Gothic 18 Bold; the twelve hour numerals cannot be.
-They land 14 pixels apart on the arc and an 18 point digit inks about 13 of
-those, so the ring keeps Gothic 14 Bold. Widening the arc to the 118 degrees the
-real dial uses buys about a pixel, and moving the numerals out far enough to
-earn the space pushes the minute scale off the screen.
+On Emery the minute scale is set in Gothic 18 Bold; the twelve hour numerals
+cannot be. They land 14 pixels apart on the arc and an 18 point digit inks about
+13 of those, so the ring keeps Gothic 14 Bold. Widening the arc to the 118
+degrees the real dial uses buys about a pixel, and moving the numerals out far
+enough to earn the space pushes the minute scale off the screen. The 144 px
+screens step down again — see [Small screens](#small-screens).
 
 ## Complications
 
@@ -98,9 +106,20 @@ nothing, chosen in the settings page.
 - **Steps** abbreviate above 999, so 7240 reads as `7.2k`.
 - **Heart Rate** only samples while it is on screen, once a minute.
 - **Weather** is the one reading the watch cannot source itself. The phone
-  fetches it from [Open-Meteo](https://open-meteo.com), which needs no API key
-  or account, and pushes the temperature over AppMessage. Shows `--` until the
+  finds it and pushes the temperature over AppMessage. Shows `--` until the
   first reading arrives.
+
+  With no location typed, it comes from the Pebble app's own weather: the
+  `weather/location` plugin source, served by whichever weather plugin the user
+  prefers. `preferences/weather_location` says which of the app's saved places
+  is the current location, and only that one is used. The reading names its own
+  unit and is converted to the one chosen in the settings.
+
+  [Open-Meteo](https://open-meteo.com), which needs no API key or account, is
+  used instead for a typed location, and whenever the app cannot answer: before
+  Pebble app 2.0.0, without permission, with no current location among its
+  places, or after ten seconds of silence. The phone's JS console says which
+  source was used and why.
 
   **Weather Location** is blank by default, which uses the phone's own location.
   Set it to a place name, a US ZIP code, or a `lat,lon` pair to pin the reading
@@ -131,6 +150,60 @@ Emery is colour e-paper and renders considerably more muted than an LCD - pure
 white reads as light grey. Contrast relationships hold, so legibility is
 unaffected, but do not expect the saturation the hex values suggest.
 
+## Black and white
+
+Aplite, diorite and flint are 1-bit. There is no mid tone, so `colorway_find`
+collapses each palette to one of two full-contrast pairs — light-on-dark or
+dark-on-light — chosen by the luminance of its own dial. Prism, Gold Black and
+Blue stay dark; Mint, Two-tone, Salmon and All Silver stay light. The choice is
+weighted for green rather than a flat channel sum, which is what puts Purple on
+the dark side where it belongs.
+
+Two dial elements have no monochrome equivalent and are dropped rather than
+faked:
+
+- The **guilloche** is omitted. It exists only as a mid tone against the dial,
+  and at full contrast nine hard lines five pixels apart stop being texture and
+  start being stripes that outshout the hands.
+- The **chapter band** keeps the dial's own tone instead of being filled. The
+  ring is read from its batons and numerals alone. Filled to full contrast it
+  merged with the minute ticks immediately outside it — the only other bright
+  thing on the face — and the two together read as one ragged blob rather than
+  as a ring and a scale.
+
+What is left is sparser than the colour dials, and deliberately so: on one bit
+the face reads as an instrument rather than as a texture.
+
+Aplite has no health sensor, so Steps and Heart Rate read `--` there. Diorite
+and flint have both and behave as Emery does; basalt has step counting but no
+heart rate monitor.
+
+## Small screens
+
+The 144×168 platforms draw the design at 0.72. Radii scale cleanly, but two
+things do not and are handled in `dial_layout`:
+
+- **Type.** System fonts come in fixed sizes, so the dial drops a rung: the
+  minute scale goes to Gothic 14, only every third hour numeral is printed —
+  the batons carry the rest, which is how a small dial is laid out anyway — and
+  the complication ladder starts at 24 rather than 28. The date aperture is
+  widened past its scaled size, because the disc shrinks and the two digits
+  inside it do not — and the date itself is centred against its *measured*
+  height rather than an assumed one, or the digits ride high in the window once
+  the dial drops a font size.
+- **The 6.** Pulling the aperture in to 108 units to clear the `30` label
+  brings it within reach of the hour numeral at 89, so on these screens the `6`
+  is left off rather than drawn half covered — the same choice the minute scale
+  already makes for a printed label under the live read-out. Emery's aperture
+  sits at 118 and clears the numeral by three pixels, so it prints all twelve.
+  The hour being read is otherwise always drawn, stride or not.
+- **Stroke widths.** `graphics_context_set_stroke_width` honours only odd
+  widths — an even value is stored but drawn a pixel narrower — so scaled
+  widths are rounded up through `odd_width`. The hour hand's widths are derived
+  from the minute hand's rather than scaled independently: 11 and 9 both land
+  on 7 at 0.72, and the minute hand reading as the wider of the two is the
+  whole point of the pair.
+
 ## Files
 
 | File | |
@@ -140,8 +213,9 @@ unaffected, but do not expect the saturation the hex values suggest.
 | `src/c/colorways.c` | The eight palettes |
 | `src/c/widgets.c` | Complication text |
 | `src/pkjs/config.js` | Clay settings page |
-| `src/pkjs/index.js` | Weather fetch and location lookup |
-| `store/` | Colourway screenshots for the appstore listing |
+| `src/pkjs/index.js` | Weather: the Pebble app's, or Open-Meteo |
+| `test/weather.test.cjs` | Tests for the above; run `node --test` |
+| `store/` | Appstore assets: colourway screenshots and the two listing icons |
 
 CloudPebble keeps the platform list, message keys, capabilities and the
 `@rebble/clay` dependency in its Settings and Dependencies panes rather than in
