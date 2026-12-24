@@ -98,7 +98,7 @@ module.exports = [
                 messageKey: "TempUnits",
                 defaultValue: "f",
                 label: "Temperature",
-                description: "Used when a complication is set to Weather. Readings come from Open-Meteo, which needs no account.",
+                description: "Used when a complication is set to Weather. Readings come from the Pebble app's weather, or from Open-Meteo when it has none. Neither needs an account.",
                 options: [
                     { label: "Fahrenheit", value: "f" },
                     { label: "Celsius", value: "c" }
@@ -109,7 +109,7 @@ module.exports = [
                 messageKey: "WeatherLocation",
                 defaultValue: "",
                 label: "Weather Location",
-                description: "Leave blank to use the phone's location. Otherwise enter a place name like Portland, Maine, a US ZIP code, or coordinates as 43.66,-70.26.",
+                description: "Leave blank to use the phone's location. Otherwise readings come from Open-Meteo: enter a place name like Portland, Maine, a US ZIP code, or coordinates as 43.66,-70.26.",
                 attributes: {
                     placeholder: "Phone location",
                     maxlength: 64
